@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAMC TCT Training Program</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:         #00306B;
+    --navy-dark:    #001F47;
+    --navy-deeper:  #001435;
+    --blue-med:     #2A5FA5;
+    --blue-light:   #4A8CC4;
+    --blue-pale:    #D6E8F5;
+    --teal:         #00A0B0;
+    --teal-dark:    #007A87;
+    --page-bg:      #F4F7FC;
+    --white:        #FFFFFF;
+    --text:         #1A2B45;
+    --text-muted:   #4A6080;
+    --border:       #C8D8EC;
+    --border-light: #E2EDF8;
+    --correct-bg:   #EAF6EE;
+    --correct-border:#1B7A3E;
+    --wrong-bg:     #FDECEA;
+    --wrong-border: #C0392B;
+    --yellow-bg:    #FFF9E6;
+  }
+  body { font-family: Arial, sans-serif; background: var(--page-bg); color: var(--text); min-height: 100vh; }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  #home { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-deeper) 100%); color: white; }
+  .home-inner { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+  .home-logo { background: white; border-radius: 10px; display: inline-block; padding: 12px 20px; margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+  .home-logo img { height: 52px; display: block; }
+  .home-title { font-size: 30px; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
+  .home-subtitle { font-size: 16px; color: #9DC3E0; margin-bottom: 4px; }
+  .home-law { font-size: 12px; color: #6A9EC0; margin-bottom: 16px; font-style: italic; }
+  .ppvt-ineligible { background: rgba(192,57,43,0.12); border: 1px solid rgba(192,57,43,0.3); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; }
+  .ppvt-inelig-title { font-size: 13px; font-weight: 600; color: #FFCDD2; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .ppvt-inelig-body { font-size: 12px; color: #FFCDD2; line-height: 1.5; margin-bottom: 12px; }
+  .ppvt-inelig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .ppvt-inelig-item { background: rgba(0,0,0,0.2); border-radius: 6px; padding: 8px 10px; }
+  .ppvt-inelig-drug { font-size: 12px; font-weight: 600; color: #FFCDD2; margin-bottom: 3px; }
+  .ppvt-inelig-reason { font-size: 11px; color: #EF9A9A; line-height: 1.4; }
+  .ppvt-inelig-footer { font-size: 11px; color: #FFCDD2; font-style: italic; border-top: 1px solid rgba(192,57,43,0.2); padding-top: 8px; }
+  .ppvt-prereq { background: rgba(0,160,176,0.15); border: 1px solid rgba(0,160,176,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; font-size: 12.5px; color: #9DE8F0; line-height: 1.5; display: flex; align-items: flex-start; gap: 4px; }
+  .ppvt-prereq strong { color: #00D4E8; }
+  .ppvt-def { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; font-size: 12.5px; color: #C8DDEF; line-height: 1.6; }
+  .ppvt-def strong { color: var(--teal); }
+  .name-block { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 24px; margin-bottom: 32px; }
+  .name-block label { display: block; font-size: 13px; color: #9DC3E0; margin-bottom: 8px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .name-block input { width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.10); color: white; font-size: 15px; font-family: Arial; }
+  .name-block input::placeholder { color: rgba(255,255,255,0.35); }
+  .name-block input:focus { outline: none; border-color: var(--teal); background: rgba(255,255,255,0.15); }
+  .scenario-list { display: grid; gap: 12px; margin-bottom: 32px; }
+  .scenario-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; transition: background .2s; }
+  .scenario-card:hover { background: rgba(255,255,255,0.11); }
+  .sc-badge { width: 44px; height: 44px; border-radius: 50%; background: var(--blue-med); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+  .sc-info { flex: 1; }
+  .sc-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .sc-meta { font-size: 12px; color: #9DC3E0; }
+  .time-badge { display: inline-block; background: rgba(0,160,176,0.25); color: #9DE8F0; border-radius: 4px; padding: 2px 9px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  .start-btn { display: block; width: 100%; padding: 16px; background: var(--teal); border: none; border-radius: 10px; color: white; font-size: 17px; font-weight: 700; cursor: pointer; font-family: Arial; transition: background .2s; }
+  .start-btn:hover { background: var(--teal-dark); }
+  .start-btn:disabled { background: #2A3F5A; color: #5A7A9A; cursor: default; }
+
+  /* SCENARIO SCREEN */
+  #scenario-screen { background: var(--page-bg); }
+  .scenario-header { background: var(--navy); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,30,80,0.3); }
+  .sh-logo img { height: 28px; filter: brightness(0) invert(1); opacity: .9; }
+  .sh-title { flex: 1; font-size: 14px; font-weight: 600; }
+  .sh-progress { font-size: 12px; color: #9DC3E0; }
+  .progress-bar-wrap { height: 4px; background: rgba(255,255,255,0.15); }
+  .progress-bar-fill { height: 4px; background: var(--teal); transition: width .4s; }
+  .scenario-body { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  .scenario-intro { background: var(--navy); color: #C8DDEF; border-radius: 10px; padding: 18px 20px; margin-bottom: 24px; font-size: 13px; line-height: 1.7; }
+  .scenario-intro h2 { color: var(--teal); font-size: 15px; margin-bottom: 8px; }
+  .si-badge { display: inline-block; background: rgba(0,160,176,0.2); color: #9DE8F0; font-size: 10px; font-weight: 600; border-radius: 3px; padding: 2px 7px; margin-bottom: 8px; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* RAPIDPAK VISUAL */
+  .rapipak-screen { background: var(--blue-pale); border-radius: 10px; padding: 14px; display: flex; gap: 12px; margin-bottom: 16px; }
+  .rp-sidebar { background: var(--navy); border-radius: 6px; padding: 10px; width: 178px; flex-shrink: 0; color: #C8DDEF; font-size: 11px; }
+  .rp-sidebar h3 { color: var(--teal); font-size: 12px; font-weight: 600; text-align: center; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(74,140,196,0.3); }
+  .rp-meta { font-size: 10px; color: #7AAAC8; margin-bottom: 6px; }
+  .rp-drug { background: rgba(0,0,0,0.25); border-radius: 4px; padding: 7px 8px; margin-bottom: 6px; }
+  .rp-drug-name { font-weight: 600; font-size: 11px; color: #D6E8F5; margin-bottom: 2px; }
+  .rp-drug-detail { font-size: 9.5px; color: #7AAAC8; line-height: 1.4; }
+  .rp-warn { background: rgba(0,0,0,0.25); border-radius: 4px; padding: 6px 8px; font-size: 9px; color: #FFD580; margin-top: 4px; border-left: 2px solid #FFD580; }
+  .rp-grid { flex: 1; }
+  .rp-grid-label { font-size: 11px; color: var(--navy); font-weight: 600; margin-bottom: 6px; }
+  .pouch-grid { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; }
+  .pouch-col { display: flex; flex-direction: column; gap: 2px; }
+  .pouch-outer { border-width: 3px; border-style: solid; border-radius: 4px; padding: 2px; }
+  .pouch-outer.green { border-color: #1B7A3E; }
+  .pouch-outer.red { border-color: #C0392B; }
+  .pouch-inner { background: #0D1F35; border-radius: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 2px; min-height: 56px; }
+  .pill-oval { width: 22px; height: 10px; background: #E8E4D8; border: 1px solid #C8C0A8; border-radius: 6px; }
+  .pill-oval-long { width: 28px; height: 11px; background: #E4DBB8; border: 1px solid #C0A868; border-radius: 7px; }
+  .pill-oval-short { width: 20px; height: 11px; background: #E4DBB8; border: 2px dashed #C0392B; border-radius: 5px; }
+  .pill-oval-wrong { width: 13px; height: 13px; background: #D0C8A8; border: 2px dashed #C0392B; border-radius: 50%; }
+  .pill-round { width: 13px; height: 13px; background: #E8E4D8; border: 1px solid #C8C0A8; border-radius: 50%; }
+  .pill-round-sm { width: 12px; height: 12px; background: #D8D4C4; border: 1px solid #B8B0A0; border-radius: 50%; }
+  .pill-round2 { width: 16px; height: 16px; background: #E8E4D8; border: 1px solid #C8C0A8; border-radius: 50%; }
+  .pill-oval-br { width: 16px; height: 9px; background: #7A4F2E; border: 1px solid #5A3520; border-radius: 6px; }
+  .pill-empty { width: 14px; height: 14px; border: 1.5px dashed #C0392B; border-radius: 50%; opacity: .85; }
+  .pill-round-beige { width: 14px; height: 14px; background: #D4C9A8; border: 1px solid #B0A080; border-radius: 50%; }
+  .pill-round-pink { width: 14px; height: 14px; background: #F5B8C0; border: 1px solid #D08090; border-radius: 50%; }
+  .pouch-num { font-size: 9px; text-align: center; margin-top: 1px; }
+  .pouch-num.ok { color: #1B7A3E; }
+  .pouch-num.err { color: #C0392B; font-weight: 700; }
+  .rp-legend { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+  .rp-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+  .rp-legend-swatch { width: 14px; height: 14px; border-radius: 3px; border-width: 3px; border-style: solid; }
+  .ref-compare { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .ref-col { flex: 1; min-width: 200px; background: var(--blue-pale); border-radius: 8px; padding: 12px; border: 1px solid var(--border-light); }
+  .ref-col-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .ref-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 4px; color: var(--text); }
+  .ref-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .ref-dot.ok { background: #1B7A3E; }
+  .ref-dot.wrong { background: #C0392B; }
+  .visual-callout { background: #FFF9E6; border: 1px solid #F0C030; border-left: 4px solid #F0C030; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 20px; line-height: 1.5; }
+  .visual-callout strong { color: #8A6000; }
+  .subtle-note { background: #FFF9E6; border: 1px solid #F0C030; border-radius: 6px; padding: 8px 12px; margin-bottom: 14px; font-size: 12px; color: #5D4037; }
+  .visual-section-label { font-weight: 600; color: var(--navy); font-size: 14px; margin: 16px 0 8px; border-left: 4px solid var(--teal); padding-left: 10px; }
+
+  /* MCQ */
+  .q-block { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,30,80,0.06); }
+  .q-num { font-size: 11px; color: var(--blue-med); font-weight: 600; margin-bottom: 4px; letter-spacing: .04em; text-transform: uppercase; }
+  .q-text { font-size: 14px; font-weight: 600; margin-bottom: 12px; line-height: 1.5; color: var(--text); }
+  .choice { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: 7px; border: 1.5px solid var(--border); margin-bottom: 6px; cursor: pointer; transition: all .15s; font-size: 13px; line-height: 1.4; color: var(--text); }
+  .choice:hover:not(.disabled) { background: var(--blue-pale); border-color: var(--blue-med); }
+  .choice.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+  .choice.incorrect { background: var(--wrong-bg); border-color: var(--wrong-border); }
+  .choice.disabled { cursor: default; pointer-events: none; }
+  .choice-letter { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; background: var(--blue-pale); color: var(--navy); }
+  .feedback { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 7px; font-size: 12.5px; line-height: 1.5; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--correct-bg); border: 1px solid var(--correct-border); color: #1B5E20; }
+  .feedback.wrong { background: var(--wrong-bg); border: 1px solid var(--wrong-border); color: #7F0000; }
+
+  /* SCENARIO RESULT */
+  .scenario-result { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-top: 16px; text-align: center; display: none; box-shadow: 0 2px 8px rgba(0,30,80,0.08); }
+  .scenario-result.show { display: block; }
+  .sr-score { font-size: 36px; font-weight: 700; color: var(--navy); }
+  .sr-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .sr-msg { font-size: 13px; margin-top: 10px; color: var(--text); }
+  .sr-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .btn-retry { padding: 9px 20px; border-radius: 7px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-size: 13px; font-family: Arial; color: var(--text); }
+  .btn-retry:hover { background: var(--blue-pale); }
+  .btn-next { padding: 9px 24px; border-radius: 7px; border: none; background: var(--navy); color: white; cursor: pointer; font-size: 14px; font-weight: 700; font-family: Arial; transition: background .2s; }
+  .btn-next:hover:not(:disabled) { background: var(--blue-med); }
+  .btn-next:disabled { background: #B0C0D8; color: white; cursor: default; }
+
+  /* SUMMARY */
+  #summary-screen { background: var(--page-bg); }
+  .summary-inner { max-width: 720px; margin: 0 auto; padding: 36px 20px; }
+  .summary-header { text-align: center; margin-bottom: 28px; }
+  .summary-header img { height: 48px; margin-bottom: 16px; }
+  .summary-header h1 { font-size: 24px; color: var(--navy); margin-bottom: 4px; }
+  .summary-header p { font-size: 13px; color: var(--text-muted); }
+  .summary-total { background: var(--navy); color: white; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,30,80,0.2); }
+  .st-score { font-size: 48px; font-weight: 700; }
+  .st-label { font-size: 14px; color: #9DC3E0; margin-top: 4px; }
+  .st-msg { font-size: 13px; color: #C8DDEF; margin-top: 8px; }
+  .summary-breakdown { background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,30,80,0.06); }
+  .sb-row { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+  .sb-row:last-child { border-bottom: none; }
+  .sb-label { flex: 1; font-weight: 500; color: var(--text); }
+  .sb-score { font-weight: 700; margin-right: 12px; }
+  .sb-score.perfect { color: var(--navy); }
+  .sb-score.needs-review { color: #C0392B; }
+  .sb-bar { width: 120px; height: 8px; background: var(--blue-pale); border-radius: 4px; overflow: hidden; }
+  .sb-bar-fill { height: 8px; border-radius: 4px; background: var(--navy); }
+  .sb-bar-fill.partial { background: var(--blue-med); }
+  .print-block { background: white; border: 2px solid var(--navy); border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+  .print-block h3 { font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+  .print-block p { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .print-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .print-field label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .print-field .pf-value { border-bottom: 1.5px solid var(--navy); padding-bottom: 3px; font-size: 13px; min-height: 22px; color: var(--text); }
+  .print-field input { width: 100%; border: none; border-bottom: 1.5px solid var(--navy); padding: 4px 0; font-size: 13px; font-family: Arial; outline: none; color: var(--text); }
+  .print-btn { display: block; width: 100%; padding: 12px; background: var(--navy); border: none; border-radius: 8px; color: white; font-size: 14px; font-weight: 700; cursor: pointer; font-family: Arial; margin-top: 12px; transition: background .2s; }
+  .print-btn:hover { background: var(--blue-med); }
+  .restart-btn { display: block; width: 100%; padding: 10px; background: white; border: 1.5px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; cursor: pointer; font-family: Arial; margin-top: 8px; }
+  .restart-btn:hover { background: var(--blue-pale); }
+
+  @media (max-width: 600px) {
+    .rapipak-screen { flex-direction: column; }
+    .rp-sidebar { width: 100%; }
+    .pouch-grid { grid-template-columns: repeat(5,1fr); }
+    .print-fields { grid-template-columns: 1fr; }
+    .ref-compare { flex-direction: column; }
+    .ppvt-inelig-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="home-inner">
+    <div class="home-logo"><img src="data:image/png;base64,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" alt="Reedsburg Area Medical Center"></div>
+    <div class="home-title">TCT Training Program</div>
+    <div class="home-subtitle">Pharmacy Product Verification Technician-Check-Technician</div>
+    <div class="home-law">Wis. Admin. Code § Phar 7.14 — Enhanced Medication Packaging (EMP/RapidPak)</div>
+
+    <div class="ppvt-def">
+      <strong>Key term — Pharmacy Product Verification Technician (PPVT):</strong> A registered pharmacy technician
+      who has been trained, validated, and authorized by the supervising pharmacist to perform product verification
+      of EMP/RapidPak compliance packaging prepared by another technician. A PPVT may not verify their own work.
+      This training module prepares you for that role.<br><br>
+      <strong>Confirmation bias</strong> is the tendency to see what you expect to see — your brain fills in the correct answer before you have fully checked. Every verification step in this training is specifically designed to interrupt that bias and require deliberate, letter-by-letter accuracy.
+    </div>
+
+    <div class="ppvt-ineligible">
+      <div class="ppvt-inelig-title"><i class="ti ti-circle-x" aria-hidden="true"></i> Medications that may NOT be packed in EMP/RapidPak</div>
+      <div class="ppvt-inelig-body">The following medications require dispensing in the original manufacturer container per FDA labeling. Removing them from original packaging compromises stability or patient safety. Do not pack these in EMP pouches without explicit pharmacist authorization.</div>
+      <div class="ppvt-inelig-grid">
+        <div class="ppvt-inelig-item">
+          <div class="ppvt-inelig-drug">Rybelsus (semaglutide)</div>
+          <div class="ppvt-inelig-reason">Moisture-sensitive — must stay in original bottle with desiccant cap until use</div>
+        </div>
+        <div class="ppvt-inelig-item">
+          <div class="ppvt-inelig-drug">Linzess (linaclotide)</div>
+          <div class="ppvt-inelig-reason">FDA labeling: "Do not subdivide or repackage" — desiccant required in container</div>
+        </div>
+        <div class="ppvt-inelig-item">
+          <div class="ppvt-inelig-drug">Nitrostat (nitroglycerin)</div>
+          <div class="ppvt-inelig-reason">Sublingual tablet — extremely moisture and light sensitive; must stay in original glass bottle</div>
+        </div>
+        <div class="ppvt-inelig-item">
+          <div class="ppvt-inelig-drug">Pradaxa (dabigatran)</div>
+          <div class="ppvt-inelig-reason">Moisture-sensitive — original bottle contains desiccant; must be used within 4 months of opening</div>
+        </div>
+        <div class="ppvt-inelig-item">
+          <div class="ppvt-inelig-drug">Effient (prasugrel)</div>
+          <div class="ppvt-inelig-reason">Moisture-sensitive — manufacturer requires original container dispensing</div>
+        </div>
+        <div class="ppvt-inelig-item">
+          <div class="ppvt-inelig-drug">Any medication labeled<br>"Dispense in original container"</div>
+          <div class="ppvt-inelig-reason">Flag to supervising pharmacist before packing — do not proceed independently</div>
+        </div>
+      </div>
+      <div class="ppvt-inelig-footer">When in doubt, ask the pharmacist. Manufacturer labeling is the authoritative source.</div>
+    </div>
+
+    <div class="ppvt-prereq">
+      <i class="ti ti-book" aria-hidden="true" style="font-size:16px;margin-right:6px;"></i>
+      <strong>Prerequisite:</strong> This training assumes completion of foundational pharmacy technician education covering routes of administration, dosage forms, and prescription label literacy. If you have not completed that foundational training, speak with your supervising pharmacist before proceeding.
+    </div>
+
+    <div class="name-block">
+      <label>Technician Name</label>
+      <input type="text" id="tech-name" placeholder="Enter your full name to begin" autocomplete="off">
+    </div>
+
+    <div class="scenario-list">
+      <div class="scenario-card"><div class="sc-badge">A</div><div class="sc-info"><div class="sc-title">Omitted Medication <span class="time-badge">~8 min</span></div><div class="sc-meta">Visual verification screen + 5 multiple choice questions</div></div><div id="status-0">⬜</div></div>
+      <div class="scenario-card"><div class="sc-badge">B</div><div class="sc-info"><div class="sc-title">Wrong Drug — Therapeutic Substitution <span class="time-badge">~6 min</span></div><div class="sc-meta">Januvia → Tradjenta · Visual screen + 5 questions</div></div><div id="status-1">⬜</div></div>
+      <div class="scenario-card"><div class="sc-badge">C</div><div class="sc-info"><div class="sc-title">Wrong Dose — Post-Pack Change <span class="time-badge">~6 min</span></div><div class="sc-meta">Prednisone dose change · 5 multiple choice questions</div></div><div id="status-2">⬜</div></div>
+      <div class="scenario-card"><div class="sc-badge">D</div><div class="sc-info"><div class="sc-title">Wrong Strength — Urgent Escalation <span class="time-badge">~6 min</span></div><div class="sc-meta">Rosuvastatin 5mg → 20mg post-MI · 5 questions</div></div><div id="status-3">⬜</div></div>
+      <div class="scenario-card"><div class="sc-badge">E</div><div class="sc-info"><div class="sc-title">Wrong Formulation — Five Drug Pairs <span class="time-badge">~10 min</span></div><div class="sc-meta">Visual screens + 7 questions · Metoprolol · Potassium · Morphine · Bupropion · Guanfacine</div></div><div id="status-4">⬜</div></div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startTraining()" disabled>Enter your name to begin</button>
+  </div>
+</div>
+
+<!-- SCENARIO SCREEN -->
+<div id="scenario-screen" class="screen">
+  <div class="scenario-header">
+    <div class="sh-logo"><img src="data:image/png;base64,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" alt="RAMC"></div>
+    <div class="sh-title" id="sh-title">TCT Training</div>
+    <div class="sh-progress" id="sh-progress"></div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="scenario-body" id="scenario-body"></div>
+</div>
+
+<!-- SUMMARY SCREEN -->
+<div id="summary-screen" class="screen">
+  <div class="summary-inner">
+    <div class="summary-header">
+      <img src="data:image/png;base64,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" alt="RAMC">
+      <h1>Training Complete</h1>
+      <p>RAMC TCT Program — Wis. Admin. Code § Phar 7.14</p>
+    </div>
+    <div class="summary-total">
+      <div class="st-score" id="final-score">—</div>
+      <div class="st-label">Total Questions Correct</div>
+      <div class="st-msg" id="final-msg"></div>
+    </div>
+    <div class="summary-breakdown" id="summary-breakdown"></div>
+    <div class="print-block">
+      <h3>Training Completion Record</h3>
+      <p>Complete this section and print for attachment to the TCT Training Completion Form (Appendix A).</p>
+      <div class="print-fields">
+        <div class="print-field"><label>Technician Name</label><div class="pf-value" id="pf-name"></div></div>
+        <div class="print-field"><label>Date Completed</label><div class="pf-value" id="pf-date"></div></div>
+        <div class="print-field"><label>Overall Score</label><div class="pf-value" id="pf-score"></div></div>
+        <div class="print-field"><label>All Questions Correct?</label><div class="pf-value" id="pf-pass"></div></div>
+        <div class="print-field"><label>Pharmacist Name</label><input type="text" id="pf-rph" placeholder="Print name"></div>
+        <div class="print-field"><label>Pharmacist Initials</label><input type="text" id="pf-initials" placeholder="Initials"></div>
+      </div>
+      <button class="print-btn" onclick="window.print()">🖨 Print Completion Record</button>
+    </div>
+    <button class="restart-btn" onclick="restartAll()">↺ Restart Training</button>
+  </div>
+</div>
+
+<script>
+// ── SCENARIO DATA ─────────────────────────────────────────────────────────────
+const SCENARIOS = [
+
+// ══ SCENARIO A: OMITTED MEDICATION ══════════════════════════════════════════
+{
+  id:"A", title:"Scenario A — Omitted Medication", time:"~8 min",
+  type:"visual+mcq",
+  visualHTML:`
+    <div class="scenario-intro">
+      <div class="si-badge">Visual Verification Exercise</div>
+      <h2>Omitted Medication — Pouch Verification Screen</h2>
+      A patient's EMP pack contains three medications per pouch:
+      <strong>Allopurinol 300 mg</strong> (white circle), <strong>Atorvastatin 40 mg</strong> (white oval),
+      and <strong>Mirtazapine 7.5 mg</strong> (brown oval).
+      Study the verification screen carefully before answering the questions.
+    </div>
+    <div class="rapipak-screen">
+      <div class="rp-sidebar">
+        <div class="rp-meta">Room: 114A | Day Supply: 28<br>Pouches: 9</div>
+        <h3>Required Pills</h3>
+        <div class="rp-drug"><div class="rp-drug-name">Allopurinol 300mg</div><div class="rp-drug-detail">Color: White · Shape: Circle</div></div>
+        <div class="rp-drug"><div class="rp-drug-name">Atorvastatin 40mg</div><div class="rp-drug-detail">Color: White · Shape: Oval</div></div>
+        <div class="rp-drug"><div class="rp-drug-name">Mirtazapine 7.5mg</div><div class="rp-drug-detail">Color: Brown · Shape: Oval</div></div>
+      </div>
+      <div class="rp-grid">
+        <div class="rp-grid-label">Pouches 1–9 · 3 medications per pouch</div>
+        <div class="pouch-grid">
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">1</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">2</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">3</div></div>
+          <div class="pouch-col"><div class="pouch-outer red"><div class="pouch-inner"><div class="pill-empty"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num err">4 !</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">5</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">6</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">7</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">8</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round2"></div><div class="pill-oval"></div><div class="pill-oval-br"></div></div></div><div class="pouch-num ok">9</div></div>
+        </div>
+        <div class="rp-legend">
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#27a844;background:transparent;"></div>Verified</div>
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#dc3545;background:transparent;"></div>Needs review</div>
+        </div>
+      </div>
+    </div>
+    <div class="visual-callout"><strong>What to find:</strong> Pouch 4 is flagged red. The Allopurinol 300 mg slot is empty (dashed circle). Atorvastatin and Mirtazapine are present. Do not approve this pack until the error is addressed.</div>
+  `,
+  questions:[
+    {
+      q:"During verification, the pack has been filled and verified in-house but has not yet been dispensed to the patient. You identify that pouch 4 is flagged red — the Allopurinol 300 mg tablet is missing. What is your immediate action?",
+      choices:[
+        "Stop verification, do not approve the pack, and notify the supervising pharmacist before taking any corrective action.",
+        "Approve all green pouches and hold only pouch 4 for correction — the rest of the pack is ready to go.",
+        "Open pouch 4, add the missing tablet, reseal it, and continue verification independently.",
+        "Mark the pack complete and add a note that one tablet was missing at the time of dispensing."
+      ],
+      correct:0,
+      rationale:"Because the pack has not yet left the pharmacy, there is an opportunity to correct it before it reaches the patient. The PPVT stops immediately, does not approve any portion of the pack, and notifies the supervising pharmacist. No independent correction occurs before that notification."
+    },
+    {
+      q:"Before the pouch is physically corrected, what documentation step is required at RAMC?",
+      choices:[
+        "A formal incident report is filed with Patient Safety and Quality before any correction.",
+        "The error is reported verbally to the pharmacist only — no written record is needed.",
+        "The error is documented in the notes section of the encounter-specific tab in the EMP Excel spreadsheet — the tab labeled with the pack start date.",
+        "No documentation is needed for a missing tablet — just correct and re-verify."
+      ],
+      correct:2,
+      rationale:"RAMC requires documentation in the notes section of the encounter-specific Excel tab (labeled by pack start date) before the pouch is corrected. This creates an auditable record confirming the error was identified during verification, not after dispensing."
+    },
+    {
+      q:"After the pharmacist is notified and the error is documented, how is pouch 4 physically corrected?",
+      choices:[
+        "A separate loose tablet is taped to the outside of the pouch and dispensed alongside it.",
+        "The entire pack is discarded and a full new pack is prepared.",
+        "The patient is called and asked to supplement from their own supply for that day.",
+        "The pouch is cut open, the missing Allopurinol tablet is added, the pouch is resealed, and a sticker reading 'Opened by RAMC RX' is applied."
+      ],
+      correct:3,
+      rationale:"The RAMC correction process is to cut the pouch open, add the missing tablet, reseal it, and apply an 'Opened by RAMC RX' sticker. This maintains pack integrity while clearly identifying the pouch was opened and corrected post-fill."
+    },
+    {
+      q:"After pouch 4 is corrected and the sticker is applied, what must happen before the pack is approved and released?",
+      choices:[
+        "The pack can be approved immediately — the physical correction has been made.",
+        "The PPVT re-verifies pouch 4 against the required pill list, and the pharmacist audits the corrected pouch before the pack is approved.",
+        "A second technician re-verifies the entire pack from the beginning.",
+        "The technician who originally filled the pack re-verifies pouch 4 only."
+      ],
+      correct:1,
+      rationale:"After physical correction, the PPVT re-verifies pouch 4 and the pharmacist audits the corrected pouch before approval. Correction alone does not constitute approval — re-verification by the PPVT and pharmacist audit are both required."
+    },
+    {
+      q:"This same patient's pack has had omitted medications identified in two of the last three pack cycles. As the PPVT, what is the appropriate next step beyond correcting the individual pouches?",
+      choices:[
+        "Continue correcting pouches each cycle — recurring errors are a normal part of the EMP workflow.",
+        "Switch the patient from EMP to standard vial dispensing without consulting the pharmacist.",
+        "Notify the patient's caregiver directly that the pharmacy has made repeated errors.",
+        "Flag the pattern to the supervising pharmacist. Recurring fill errors for the same patient may indicate a systemic issue with the fill process that needs to be reviewed."
+      ],
+      correct:3,
+      rationale:"A pattern of recurring omission errors is a quality signal that goes beyond individual correction. The PPVT's role includes recognizing patterns and surfacing them to the supervising pharmacist, who can review the fill process and determine whether a systemic fix is needed."
+    }
+  ]
+},
+
+// ══ SCENARIO B: WRONG DRUG ═══════════════════════════════════════════════════
+{
+  id:"B", title:"Scenario B — Wrong Drug", time:"~6 min",
+  type:"visual+mcq",
+  visualHTML:`
+    <div class="scenario-intro">
+      <div class="si-badge">Wrong Drug — Therapeutic Substitution Mid-Cycle</div>
+      <h2>Januvia replaced by Tradjenta</h2>
+      A patient enrolled in EMP has been taking <strong>Januvia (sitagliptin) 100 mg</strong> once daily for type 2 diabetes.
+      The patient reported side effects to their prescriber, who called in a new prescription for
+      <strong>Tradjenta (linagliptin) 5 mg</strong> as a therapeutic substitution. The change occurred after the
+      current pack was already dispensed. An alignment pack for Tradjenta was prepared to run alongside the
+      remaining cycle days.<br><br>
+      <em>Januvia: round, beige/tan tablet, imprint 277 &nbsp;·&nbsp; Tradjenta: round, light red/pink tablet, imprint D5</em>
+    </div>
+    <div class="visual-section-label">Tradjenta Alignment Pack — Verification Screen</div>
+    <div class="rapipak-screen">
+      <div class="rp-sidebar">
+        <div class="rp-meta">Alignment Pack | Day Supply: remaining cycle</div>
+        <h3>Required Pills</h3>
+        <div class="rp-drug">
+          <div class="rp-drug-name">Tradjenta (linagliptin) 5mg</div>
+          <div class="rp-drug-detail">Color: Light red/pink<br>Shape: Round<br>Imprint: D5</div>
+          <div style="margin-top:5px;display:flex;align-items:center;gap:6px;">
+            <div class="pill-round-pink"></div>
+            <span style="font-size:9px;color:#7ec8e3;font-style:italic;">expected: light red/pink</span>
+          </div>
+        </div>
+        <div class="rp-warn">⚠ Januvia DISCONTINUED<br>Beige tablet, imprint 277<br>Should NOT appear in pack</div>
+      </div>
+      <div class="rp-grid">
+        <div class="rp-grid-label">Alignment Pack Pouches 1–9 · 1 medication per pouch</div>
+        <div class="pouch-grid">
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">1</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">2</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">3</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">4</div></div>
+          <div class="pouch-col"><div class="pouch-outer red"><div class="pouch-inner"><div class="pill-round-beige"></div></div></div><div class="pouch-num err">5 !</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">6</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">7</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">8</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-round-pink"></div></div></div><div class="pouch-num ok">9</div></div>
+        </div>
+        <div class="rp-legend">
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#27a844;background:transparent;"></div>Verified — light red/pink tablet present</div>
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#dc3545;background:transparent;"></div>Needs review — color mismatch</div>
+        </div>
+      </div>
+    </div>
+    <div class="ref-compare">
+      <div class="ref-col">
+        <div class="ref-col-title">Should be in each pouch</div>
+        <div class="ref-row"><div class="ref-dot ok"></div>Tradjenta (linagliptin) 5mg</div>
+        <div class="ref-row"><div class="ref-dot ok"></div>Color: Light red/pink</div>
+        <div class="ref-row"><div class="ref-dot ok"></div>Shape: Round · Imprint: D5</div>
+      </div>
+      <div class="ref-col">
+        <div class="ref-col-title">What is in pouch 5</div>
+        <div class="ref-row"><div class="ref-dot wrong"></div>Januvia (sitagliptin) — discontinued</div>
+        <div class="ref-row"><div class="ref-dot wrong"></div>Color: Beige/tan — does not match</div>
+        <div class="ref-row"><div class="ref-dot wrong"></div>Imprint: 277 — wrong drug</div>
+      </div>
+    </div>
+    <div class="visual-callout"><strong>What to find:</strong> Pouch 5 contains a beige/tan tablet (Januvia, imprint 277) where a light red/pink tablet (Tradjenta, imprint D5) is required. This is a wrong drug error — the discontinued medication was filled in place of the replacement.</div>
+  `,
+  questions:[
+    {
+      q:"The pharmacist verbally tells you that Januvia is being replaced by Tradjenta for a patient and documents the change on the EMP spreadsheet. Before preparing anything, what is your most important first action?",
+      choices:[
+        "Begin preparing the Tradjenta alignment pack immediately — the pharmacist already documented it.",
+        "Call the patient's caregiver to notify them of the medication change.",
+        "Confirm your understanding of the change with the pharmacist — which patient, which drug is stopping, and what is replacing it — before taking any action.",
+        "Pull the Januvia pouches from the patient's existing pack and discard them."
+      ],
+      correct:2,
+      rationale:"Verbal communication must be confirmed before acting. The tech verifies the patient identity, the medication being stopped, and the replacement drug. Misheard or misunderstood verbal changes are a leading cause of medication errors."
+    },
+    {
+      q:"Looking at the verification screen above — pouch 5 is flagged red. The sidebar shows Tradjenta (light red/pink, imprint D5) is required, but the tablet in pouch 5 is beige. What do you do?",
+      choices:[
+        "Approve the pouch — both are diabetes medications so the substitution is clinically close enough.",
+        "Do not approve. The tablet color and imprint do not match the required drug. Flag immediately to the supervising pharmacist.",
+        "Check the pill reference to confirm, then approve if the color difference seems minor.",
+        "Contact the prescriber to ask whether beige or pink is the correct tablet."
+      ],
+      correct:1,
+      rationale:"The tablet in pouch 5 is Januvia (beige, imprint 277) — the discontinued drug — not Tradjenta (light red/pink, imprint D5). This is a wrong drug error. The PPVT stops verification and escalates to the supervising pharmacist immediately. No independent resolution."
+    },
+    {
+      q:"After the pack change is completed and the Tradjenta alignment pack is ready, how does the tech document the therapeutic substitution in the EMP tracking system?",
+      choices:[
+        "The tech texts the pharmacist a summary of the change and the pharmacist documents it.",
+        "No documentation is needed — the new prescription in the dispensing system is sufficient.",
+        "The tech records the change in the notes section of the relevant encounter tab in the EMP Excel spreadsheet, including the discontinued drug, the new drug, the date, and the pharmacist who authorized the change.",
+        "The tech updates the patient's paper chart and files it in the pharmacy binder."
+      ],
+      correct:2,
+      rationale:"At RAMC, medication changes are documented in the notes section of the relevant encounter tab in the EMP Excel spreadsheet. The entry should capture what changed, when, and who authorized it — creating a clear record for the team and for future pack preparation."
+    },
+    {
+      q:"The patient's current pack containing Januvia was already dispensed and is in the patient's home. The caregiver asks what to do with the remaining Januvia pouches. What do you tell them?",
+      choices:[
+        "The patient should continue taking Januvia until the pack cycle ends, then switch to Tradjenta.",
+        "The pharmacy will send someone to retrieve the remaining Januvia pouches from the home.",
+        "The patient or caregiver should dispose of the remaining Januvia doses, and the Tradjenta alignment pack will be dispensed to run alongside the remaining cycle days.",
+        "The patient should hold the remaining Januvia pouches in case the prescriber changes the order back."
+      ],
+      correct:2,
+      rationale:"Once a pack is dispensed to the patient, the pharmacy typically does not retrieve individual pouches from the home. The patient or caregiver handles disposal of the discontinued medication while the Tradjenta alignment pack covers the remaining cycle days."
+    },
+    {
+      q:"Two days after the Tradjenta alignment pack is dispensed, the caregiver calls and says the patient is still taking Januvia from the old pack alongside the new Tradjenta. You are the tech who answers. What do you do?",
+      choices:[
+        "Tell the caregiver this is fine — both are diabetes medications and short-term overlap won't cause harm.",
+        "Place the caregiver on hold, get the pharmacist on the line immediately, and facilitate a direct conversation between the pharmacist and caregiver.",
+        "Document the call in the EMP spreadsheet and flag it for the pharmacist at the end of the shift.",
+        "Advise the caregiver to stop both medications until the prescriber is reached."
+      ],
+      correct:1,
+      rationale:"Concurrent use of two DPP-4 inhibitors is a clinical safety concern that requires immediate pharmacist involvement. The tech places the caregiver on hold, gets the pharmacist on the line, and facilitates a direct conversation. The tech does not advise on clinical safety independently or delay escalation."
+    }
+  ]
+},
+
+// ══ SCENARIO C: WRONG DOSE ═══════════════════════════════════════════════════
+{
+  id:"C", title:"Scenario C — Wrong Dose", time:"~6 min",
+  type:"mcq",
+  context:`<div class="scenario-intro"><div class="si-badge">Wrong Dose — Post-Pack Change</div><h2>Prednisone dose changed after dispensing</h2>A patient's EMP pack was already filled and dispensed covering the current cycle. After dispensing, the prescriber changed the patient's <strong>Prednisone dose</strong>. The original pack cannot be retrieved. The pharmacy prepared an <strong>alignment pack</strong>: Prednisone 10 mg — 1 Daily — 33 tablets — 0800 time slot. The patient's caregiver (noted as "Ali") was informed of the change.</div>`,
+  questions:[
+    {
+      q:"As described in this scenario, the prescriber has changed a patient\u2019s Prednisone dose after the EMP pack was already dispensed and the original pack cannot be retrieved. What is the correct first action?",
+      choices:[
+        "Prepare an alignment pack for the new dose immediately without involving the pharmacist.",
+        "Dispense the current pack as-is and plan to start the new dose at the next pack cycle.",
+        "Notify the pharmacist immediately so they can direct next steps, including whether an alignment pack is needed.",
+        "Contact the prescriber to ask if the dose change can wait until the next cycle."
+      ],
+      correct:2,
+      rationale:"When a dose change occurs after a pack has already been dispensed, the tech\u2019s first action is to notify the pharmacist. The pharmacist directs the plan \u2014 in this case, an alignment pack covering the remaining cycle days at the corrected dose. The tech does not independently initiate an alignment pack or make the decision to delay the change."
+    },
+    {
+      q:"In this case the original pack was already dispensed and cannot be retrieved. What is the acceptable alternative?",
+      choices:[
+        "Wait for the next regular pack cycle to start the new dose.",
+        "Prepare an alignment pack covering the remaining days in the cycle at the corrected dose.",
+        "Ask the caregiver to manually add tablets to the existing pouches.",
+        "Prepare a full new pack starting from today, overlapping with the dispensed pack."
+      ],
+      correct:1,
+      rationale:"An alignment pack bridges the remaining days at the new dose when the original pack cannot be retrieved. It is acceptable as long as communication with the patient or caregiver is documented."
+    },
+    {
+      q:"The alignment pack covers Prednisone 10 mg at the 0800 time slot. Under Wis. Admin. Code § Phar 7.14(3)(b), a PPVT may perform product verification in a community pharmacy when specific conditions are met. Which of the following best reflects those conditions as they apply to this alignment pack?",
+      choices:[
+        "The PPVT confirms the tablet count matches the original pack and that the pharmacist has initialed the label.",
+        "The source package is labeled with the correct name, strength, form, lot number, and beyond-use date; a drug utilization review was performed by the pharmacist; and a non-pharmacist can verify accuracy using the original packaging, the prescription label description, or a pharmacist-provided monograph.",
+        "The PPVT confirms the tablet color and shape match the pill reference and that the pouch is sealed correctly.",
+        "The pharmacist has signed off on the alignment pack and the caregiver has been called."
+      ],
+      correct:1,
+      rationale:"Wis. Admin. Code § Phar 7.14(3)(b) sets three conditions for PPVT verification in a community pharmacy: (1) the source package is correctly labeled, (2) a pharmacist performed the DUR, and (3) a non-pharmacist can verify accuracy via original packaging, prescription label description, or a pharmacist-provided monograph. All three must be met before the PPVT may verify."
+    },
+    {
+      q:"The patient's caregiver 'Ali' is noted on the alignment pack record. What does this represent and why does it matter?",
+      choices:[
+        "Ali is the dispensing technician who filled the alignment pack.",
+        "Ali is the pharmacist who performed the drug utilization review.",
+        "Ali is a prescriber authorization code required for corticosteroids.",
+        "Ali is the caregiver who was informed of the dose change — documenting this communication is a required step when using an alignment pack."
+      ],
+      correct:3,
+      rationale:"An alignment pack is acceptable only when the patient or their agent is made aware of the change. 'Ali' documents that the caregiver was informed — this is a required step, not optional, and should be recorded in the EMP encounter notes."
+    },
+    {
+      q:"As the PPVT completing final verification on this alignment pack, you notice the pouch label shows Prednisone 20 mg but the tablet in the pouch matches the 10 mg description in the pill reference. What do you do?",
+      choices:[
+        "Do not approve. Flag the label-to-tablet discrepancy to the supervising pharmacist before releasing the pack.",
+        "Approve the pouch — the tablet looks correct so the label is probably a misprint.",
+        "Correct the label yourself and approve the pouch.",
+        "Contact the prescriber directly to confirm the intended dose."
+      ],
+      correct:0,
+      rationale:"A mismatch between the label dose and the physical tablet is a verification failure. The PPVT stops, does not approve the pack, and escalates to the supervising pharmacist. The PPVT never relabels or independently resolves a label discrepancy — that is a pharmacist-level decision."
+    }
+  ]
+},
+
+// ══ SCENARIO D: WRONG STRENGTH ═══════════════════════════════════════════════
+{
+  id:"D", title:"Scenario D — Wrong Strength", time:"~6 min",
+  type:"mcq",
+  context:`<div class="scenario-intro"><div class="si-badge">Wrong Strength — Urgent Post-MI Escalation</div><h2>Rosuvastatin 5 mg → 20 mg following heart attack</h2>A patient enrolled in EMP has been taking <strong>Rosuvastatin 5 mg</strong> once daily, packed in their current cycle. The patient was recently hospitalized following an acute heart attack. Upon discharge, the cardiologist called in <strong>Rosuvastatin 20 mg</strong> once daily — effective immediately. The current 5 mg pack has already been dispensed. Either the pharmacist or the tech may receive this call from the caregiver.</div>`,
+  questions:[
+    {
+      q:"The patient's caregiver calls to report that the cardiologist changed the Rosuvastatin from 5 mg to 20 mg following a heart attack, effective immediately. You are the tech who answers. What is your first action?",
+      choices:[
+        "Ask the caregiver to have the prescriber fax the new prescription before any action is taken.",
+        "Pull up the patient's EMP record and begin updating the pack without informing the pharmacist first.",
+        "Tell the caregiver you will begin preparing the new dose and call back when it is ready.",
+        "Take down the details, communicate the clinical urgency to the pharmacist immediately, and let the pharmacist direct next steps."
+      ],
+      correct:3,
+      rationale:"A post-MI dose escalation is clinically urgent and requires immediate pharmacist involvement. The tech gathers the information and escalates — not initiating dispensing or making clinical decisions independently."
+    },
+    {
+      q:"The pharmacist confirms the new Rosuvastatin 20 mg prescription. The current 5 mg pack is dispensed and the new dose is needed today. What is the appropriate dispensing approach?",
+      choices:[
+        "Dispense Rosuvastatin 20 mg in a bottle or as an alignment pack to bridge until the next regular cycle, ensuring the patient receives the correct dose today.",
+        "Wait until the next pack cycle to start the new dose.",
+        "Ask the caregiver to have the patient take four of the existing 5 mg tablets to approximate the 20 mg dose.",
+        "Dispense a full new EMP pack for the entire remaining cycle, replacing the current pack."
+      ],
+      correct:0,
+      rationale:"When clinical urgency requires same-day dispensing and the current pack cannot be retrieved, a bottle fill or alignment pack bridges the gap. This ensures the patient starts the correct dose immediately without waiting for the next cycle."
+    },
+    {
+      q:"You are verifying a bottle of Rosuvastatin 20 mg using the pill reference. What combination of identifiers must match before you can approve the product?",
+      choices:[
+        "Imprint only — the imprint code is the most reliable single identifier.",
+        "Color and shape only — size and imprint vary too much by manufacturer.",
+        "Color, shape, size, and imprint — all four must match the pill reference entry for the manufacturer's product in the bottle.",
+        "Color and imprint only — size differences between strengths are too subtle to rely on."
+      ],
+      correct:2,
+      rationale:"All four identifiers — color, shape, size, and imprint — must be verified against the pill reference. Size is especially important here because 5 mg and 20 mg rosuvastatin are the same color and shape but differ visibly in diameter."
+    },
+    {
+      q:"While verifying the Rosuvastatin 20 mg bottle, the imprint does not match the pill reference entry you are using, but color, shape, and size all match. What do you do?",
+      choices:[
+        "Approve the product — three out of four identifiers match, which is sufficient.",
+        "Document the discrepancy and dispense anyway — imprint variations between manufacturers are expected.",
+        "Check whether a different manufacturer's entry in the pill reference explains the imprint difference; if uncertainty remains after checking, involve the supervising pharmacist before approving.",
+        "Reject the product and reorder from a different supplier without consulting the pharmacist."
+      ],
+      correct:2,
+      rationale:"An imprint mismatch may reflect a legitimate manufacturer variation — multiple manufacturers produce rosuvastatin with different imprints at the same strength. The PPVT checks all manufacturer entries in the reference first. If uncertainty remains, the pharmacist resolves it before the product is approved."
+    },
+    {
+      q:"After the Rosuvastatin 20 mg is dispensed, the pharmacist reviews the patient's medication list and notices the patient is also taking Ezetimibe 10 mg in their EMP pack. Why is this review important, and what is the tech's role?",
+      choices:[
+        "The pharmacist is verifying insurance coverage for Ezetimibe after the dose change — the tech can help by calling the insurance company.",
+        "This is routine end-of-day paperwork with no specific clinical concern — the tech files the record.",
+        "The pharmacist is making a clinical judgment about whether the Rosuvastatin/Ezetimibe combination remains appropriate at the higher dose. The tech's role is to flag any medication list concerns to the pharmacist — not to make that clinical call.",
+        "The pharmacist is checking whether Ezetimibe needs to be dose-adjusted to match the new Rosuvastatin strength — the tech adjusts the pack accordingly."
+      ],
+      correct:2,
+      rationale:"Any significant dose change requires the pharmacist to review the full medication list for duplications of therapy and drug interactions. The tech can flag observations — such as noticing Ezetimibe is on the list — but the clinical judgment about whether the combination is appropriate belongs to the pharmacist, not the tech."
+    }
+  ]
+},
+
+// ══ SCENARIO E: WRONG FORMULATION ════════════════════════════════════════════
+{
+  id:"E", title:"Scenario E — Wrong Formulation", time:"~10 min",
+  type:"visual+mcq",
+  visualHTML:`
+    <div class="scenario-intro">
+      <div class="si-badge">Wrong Formulation — Visual Verification Exercises</div>
+      <h2>Two formulation errors to identify</h2>
+      Formulation errors occur when the correct drug and dose are present but the release mechanism, salt form, or
+      delivery type is wrong. Study each verification screen carefully before answering the questions.
+    </div>
+
+    <div class="visual-section-label">Visual A — Metoprolol Succinate ER vs. Tartrate IR</div>
+    <div class="rapipak-screen">
+      <div class="rp-sidebar">
+        <div class="rp-meta">Room: 208B | Day Supply: 28</div>
+        <h3>Required Pills</h3>
+        <div class="rp-drug">
+          <div class="rp-drug-name">Metoprolol Succinate ER 50mg</div>
+          <div class="rp-drug-detail">Color: White · Shape: <strong>Oval</strong><br>Release: Extended (24 hr)</div>
+          <div style="margin-top:4px;display:flex;align-items:center;gap:5px;">
+            <div class="pill-oval-long"></div>
+            <span style="font-size:9px;color:#7ec8e3;font-style:italic;">oval — elongated</span>
+          </div>
+        </div>
+        <div class="rp-drug"><div class="rp-drug-name">Lisinopril 10mg</div><div class="rp-drug-detail">Color: White · Shape: Round</div></div>
+        <div class="rp-warn">⚠ Do not confuse with:<br>Metoprolol Tartrate IR<br>Same color — <strong>round</strong> shape<br>Only 12 hr coverage</div>
+      </div>
+      <div class="rp-grid">
+        <div class="rp-grid-label">Pouches 1–9 · 2 medications per pouch</div>
+        <div class="pouch-grid">
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">1</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">2</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">3</div></div>
+          <div class="pouch-col"><div class="pouch-outer red"><div class="pouch-inner"><div class="pill-oval-wrong"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num err">4 !</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">5</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">6</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">7</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">8</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">9</div></div>
+        </div>
+        <div class="rp-legend">
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#27a844;background:transparent;"></div>Verified</div>
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#dc3545;background:transparent;"></div>Needs review — shape mismatch</div>
+        </div>
+      </div>
+    </div>
+    <div class="ref-compare">
+      <div class="ref-col"><div class="ref-col-title">Should be in pouch</div><div class="ref-row"><div class="ref-dot ok"></div>Metoprolol Succinate ER 50mg</div><div class="ref-row"><div class="ref-dot ok"></div>Shape: <strong>Oval</strong> (elongated)</div><div class="ref-row"><div class="ref-dot ok"></div>Release: Extended — 24 hr</div></div>
+      <div class="ref-col"><div class="ref-col-title">What is in pouch 4</div><div class="ref-row"><div class="ref-dot wrong"></div>Metoprolol Tartrate IR 50mg</div><div class="ref-row"><div class="ref-dot wrong"></div>Shape: <strong>Round</strong> — does not match oval</div><div class="ref-row"><div class="ref-dot wrong"></div>Release: Immediate — only 12 hr coverage</div></div>
+    </div>
+
+    <div class="visual-section-label">Visual B — Bupropion XL vs. SR</div>
+    <div class="subtle-note">⚠ This is the subtlest formulation error in this training suite. SR and XL tablets are the same color — size and imprint are the primary differentiators. Use the pill reference for every verification.</div>
+    <div class="rapipak-screen">
+      <div class="rp-sidebar">
+        <div class="rp-meta">Room: 315A | Day Supply: 28</div>
+        <h3>Required Pills</h3>
+        <div class="rp-drug">
+          <div class="rp-drug-name">Bupropion XL 300mg</div>
+          <div class="rp-drug-detail">Color: White/off-white<br>Shape: Oval — <strong>longer</strong><br>Release: Extended (24 hr, once daily)</div>
+          <div style="margin-top:4px;display:flex;align-items:center;gap:5px;">
+            <div class="pill-oval-long"></div>
+            <span style="font-size:9px;color:#7ec8e3;font-style:italic;">XL — longer oval</span>
+          </div>
+        </div>
+        <div class="rp-drug"><div class="rp-drug-name">Sertraline 50mg</div><div class="rp-drug-detail">Color: White · Shape: Round</div></div>
+        <div class="rp-warn">⚠ Do not confuse with:<br>Bupropion SR 150mg<br>Same color — <strong>shorter</strong> oval<br>Twice daily dosing</div>
+      </div>
+      <div class="rp-grid">
+        <div class="rp-grid-label">Pouches 1–9 · 2 medications per pouch</div>
+        <div class="pouch-grid">
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">1</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">2</div></div>
+          <div class="pouch-col"><div class="pouch-outer red"><div class="pouch-inner"><div class="pill-oval-short"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num err">3 !</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">4</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">5</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">6</div></div>
+          <div class="pouch-col"><div class="pouch-outer red"><div class="pouch-inner"><div class="pill-oval-short"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num err">7 !</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">8</div></div>
+          <div class="pouch-col"><div class="pouch-outer green"><div class="pouch-inner"><div class="pill-oval-long"></div><div class="pill-round-sm"></div></div></div><div class="pouch-num ok">9</div></div>
+        </div>
+        <div class="rp-legend">
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#27a844;background:transparent;"></div>Verified</div>
+          <div class="rp-legend-item"><div class="rp-legend-swatch" style="border-color:#dc3545;background:transparent;"></div>Needs review — size mismatch</div>
+        </div>
+      </div>
+    </div>
+    <div class="ref-compare">
+      <div class="ref-col"><div class="ref-col-title">Should be in pouches</div><div class="ref-row"><div class="ref-dot ok"></div>Bupropion XL 300mg</div><div class="ref-row"><div class="ref-dot ok"></div>Shape: Oval — <strong>longer</strong></div><div class="ref-row"><div class="ref-dot ok"></div>Once daily — 24 hr release</div></div>
+      <div class="ref-col"><div class="ref-col-title">What is in pouches 3 and 7</div><div class="ref-row"><div class="ref-dot wrong"></div>Bupropion SR 150mg</div><div class="ref-row"><div class="ref-dot wrong"></div>Shape: Oval — <strong>shorter</strong> — does not match</div><div class="ref-row"><div class="ref-dot wrong"></div>Twice daily — wrong dose AND wrong frequency</div></div>
+    </div>
+    <div class="visual-callout"><strong>Visual A:</strong> Pouch 4 contains a round tablet where an oval is required — Tartrate IR filled instead of Succinate ER. <strong>Visual B:</strong> Pouches 3 and 7 contain a shorter oval (SR 150mg) where a longer oval (XL 300mg) is required — same color, subtle size difference.</div>
+  `,
+  questions:[
+    {
+      q:"Looking at Visual A — pouch 4 is flagged red. Metoprolol Tartrate IR was filled instead of Metoprolol Succinate ER. What is the clinical risk of this error in an EMP pack dosed once daily?",
+      choices:[
+        "Metoprolol Tartrate IR dosed once daily provides only 12 hours of beta-blockade coverage throughout the day instead of 24 hours, leaving the patient without adequate coverage for half of each day.",
+        "There is no meaningful clinical difference — both are metoprolol at the same dose.",
+        "Tartrate IR is actually a stronger formulation and will over-cover the patient, causing bradycardia.",
+        "The only risk is a GI side effect difference — the clinical efficacy is the same across formulations."
+      ],
+      correct:0,
+      rationale:"Metoprolol Tartrate IR dosed once daily provides approximately 12 hours of coverage — not 24. In a once-daily EMP pouch, this leaves the patient without beta-blockade for roughly half of every day, creating risk for hypertension, angina, or arrhythmia. The shape difference (round vs. oval) is the visual cue to catch this error."
+    },
+    {
+      q:"For the metoprolol error in Visual A — after identifying the round tablet in pouch 4 instead of an oval — what is the correct action?",
+      choices:[
+        "Approve pouches 1–3 and 5–9 (all green) and flag only pouch 4 for correction.",
+        "Do not approve the pack. Notify the supervising pharmacist and pull the correct Metoprolol Succinate ER stock bottle for comparison and correction.",
+        "Approve the pack — the clinical difference is minor and will not affect this patient in the short term.",
+        "Correct pouch 4 independently by swapping the tablet, apply the 'Opened by RAMC RX' sticker, and continue verification."
+      ],
+      correct:1,
+      rationale:"When a formulation error is identified, the PPVT does not approve any portion of the pack independently. The supervising pharmacist is notified and the correct stock bottle is pulled for comparison. Independent correction of a formulation error is outside the PPVT's scope."
+    },
+    {
+      q:"Looking at Visual B — pouches 3 and 7 are flagged red. Why is the Bupropion SR vs. XL error the most difficult to catch visually in this training suite?",
+      choices:[
+        "Bupropion SR and XL are different colors — SR is brown while XL is white, making it a clear color mismatch that should be obvious.",
+        "The tablets are a different drug entirely — sertraline was filled instead of bupropion in those pouches.",
+        "Bupropion SR and XL are the same color (white/off-white) — only the length of the oval and the imprint differ, making this a subtle error that requires close comparison to the pill reference.",
+        "The pouches are missing a tablet — bupropion was not filled and the slot appears empty."
+      ],
+      correct:2,
+      rationale:"Bupropion SR and XL are both white or off-white — color alone will not catch this error. The primary visual differentiators are the length of the oval (XL is longer) and the imprint. This makes it the subtlest formulation error in this module and reinforces why the pill reference must be used for every verification."
+    },
+    {
+      q:"Potassium Citrate 10 mEq is prescribed for a patient who is also taking omeprazole. The stock pulled is Potassium Chloride 10 mEq — same mEq, different salt form. What do you do?",
+      choices:[
+        "The salt form does not matter — potassium is potassium. Approve the pack.",
+        "Swap the potassium chloride for potassium citrate independently since the mEq is equivalent.",
+        "Do not approve. Notify the supervising pharmacist — potassium chloride and potassium citrate have different clinical indications, and the chloride salt can interact with proton pump inhibitors such as omeprazole.",
+        "Dispense the potassium chloride and document that the citrate was unavailable."
+      ],
+      correct:2,
+      rationale:"Potassium citrate and potassium chloride are not interchangeable. Citrate is alkalinizing and indicated for kidney stones and metabolic acidosis; chloride is indicated for hypokalemia. The chloride salt can also interact with proton pump inhibitors, affecting GI tolerability. This requires pharmacist confirmation before dispensing."
+    },
+    {
+      q:"A patient's EMP pack contains Morphine Sulfate ER 30 mg — a Schedule II controlled substance. The tablet in the pouch does not have a clear ER-specific imprint. What is the correct RAMC verification process for an EMP pack containing a controlled substance?",
+      choices:[
+        "If the tablet color and shape match the pill reference, approve — imprint verification is optional for oral solid medications.",
+        "Ask a coworker to look at the tablet and confirm before approving.",
+        "Approve the pouch and add a note in the encounter tab that the imprint was unclear.",
+        "Pull the controlled substance stock bottle from storage and log the C-II quantity in the written controlled substance book before the fill step begins. Fill the pack. During verification, check the pill reference and compare the stock bottle label, imprint, and NDC to the tablet in the pouch. The entire completed pack and the stock bottle travel together to the supervising pharmacist for final review. The stock bottle returns to controlled substance storage immediately after verification is complete."
+      ],
+      correct:3,
+      rationale:"RAMC policy establishes the following required sequence for any EMP pack containing a controlled substance (C-II through C-V): (1) Pull the stock bottle from controlled substance storage. (2) For C-II medications, log the quantity in the written controlled substance book before the fill step begins — C-III through C-V require no separate written log, only the prescription record. (3) Fill the pack. (4) During verification, use the pill reference and compare the stock bottle label, imprint, and NDC to the tablet in the pouch. (5) The entire completed pack and the stock bottle travel together to the supervising pharmacist for final review. (6) After pharmacist verification, the stock bottle returns immediately to controlled substance storage — it does not travel with the pack after the review step. This is an RAMC-specific policy that exceeds the minimum requirements of Wis. Admin. Code § Phar 7.14 and mirrors the existing controlled substance verification workflow already in place at the pharmacy."
+    },
+    {
+      q:"A patient requests a switch from Bupropion XL 300 mg once daily to Bupropion SR 150 mg. The prescriber calls in the new prescription. Before the pack is updated, what must happen?",
+      choices:[
+        "The tech updates the pack immediately — the prescriber called it in so it is authorized to proceed.",
+        "The tech updates the pack and leaves a note for the pharmacist to review at end of shift.",
+        "The pharmacist must review and authorize the change before the tech updates the pack — SR and XL have different release profiles and dosing frequencies, and the medication list must be checked.",
+        "The patient is called back to confirm the formulation preference before any action is taken."
+      ],
+      correct:2,
+      rationale:"A bupropion formulation switch changes dosing frequency and release profile. The pharmacist must review the medication list, confirm the sig is correct for the new formulation, and authorize the pack update before the tech proceeds. Bupropion formulations are also commonly misprescribed, making pharmacist review essential before any pack change."
+    },
+    {
+      q:"A patient's medication list shows Guanfacine 1 mg with no formulation specified. The stock pulled is Guanfacine ER 1 mg (Intuniv). The patient's indication on file is hypertension. What do you do?",
+      choices:[
+        "Both are guanfacine at the same dose — formulation does not affect the clinical outcome. Approve the pack.",
+        "Flag this to the supervising pharmacist before packing. Guanfacine IR is indicated for hypertension while Guanfacine ER (Intuniv) is FDA-approved for ADHD — they have different pharmacokinetic profiles and the ER formulation is not appropriate for this patient's indication.",
+        "Dispense the ER since it is a newer formulation and likely better for hypertension.",
+        "Call the patient to ask what formulation they have been taking previously."
+      ],
+      correct:1,
+      rationale:"Guanfacine IR and ER (Intuniv) have entirely different FDA-approved indications — IR for hypertension, ER for ADHD — and different pharmacokinetic profiles. Any unspecified or mismatched formulation must be flagged to the pharmacist regardless of how similar the drug names appear. The pharmacist determines the correct formulation before packing proceeds."
+    },
+      {
+        q:"During EMP pack preparation, you pull a stock bottle of Metformin 500 mg to fill a patient\u2019s 28-day pack. The pack start date is May 1. The stock bottle expiration date reads 05/2026. Today is April 19, 2026 and you are preparing the pack in advance. The patient takes Metformin once daily. Can you use this stock bottle to fill the full 28-day pack?",
+        choices:[
+          "No. The bottle expiration of 05/2026 means it expired on May 1 \u2014 the same day the pack starts \u2014 so it cannot be used.",
+          "Yes. The expiration date of 05/2026 means the medication is valid through the last day of May 2026 (May 31). The patient will use all 28 tablets by May 28 \u2014 before the medication expires.",
+          "Yes, but only if you use the tablets within the next 24 hours before the bottle expires.",
+          "No. EMP packs require a minimum of 60 days remaining shelf life on all stock bottles before filling."
+        ],
+        correct:1,
+        rationale:"When an expiration date shows only month and year (05/2026), the medication is valid through the last day of that month \u2014 May 31, 2026. The patient takes 1 tablet daily starting May 1, meaning the 28th tablet is taken May 28 \u2014 before expiration on May 31. The stock bottle is safe to use. The tech is preparing the pack on April 19, well before the pack start date \u2014 which is the normal EMP workflow. Always verify that the patient will complete their supply before the expiration date. This check occurs when the stock bottle is pulled and scanned during the fill process."
+      }
+    ]
+  }
+
+]; // end SCENARIOS
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentIdx = 0;
+let answers = [], scores = [];
+let allResults = [];
+let techName = "";
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+document.getElementById("tech-name").addEventListener("input", function(){
+  const v = this.value.trim();
+  const btn = document.getElementById("start-btn");
+  if(v.length > 1){ btn.disabled = false; btn.textContent = "Begin Training \u2192"; techName = v; }
+  else { btn.disabled = true; btn.textContent = "Enter your name to begin"; }
+});
+
+function startTraining(){
+  techName = document.getElementById("tech-name").value.trim();
+  currentIdx = 0; allResults = [];
+  showScenario(0);
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+// ── RENDER SCENARIO ───────────────────────────────────────────────────────────
+function showScenario(idx){
+  const s = SCENARIOS[idx];
+  answers = new Array(s.questions.length).fill(null);
+  scores  = new Array(s.questions.length).fill(null);
+
+  document.getElementById("sh-title").textContent = s.title;
+  document.getElementById("sh-progress").textContent = `Scenario ${idx+1} of ${SCENARIOS.length}`;
+  document.getElementById("progress-fill").style.width = Math.round((idx/SCENARIOS.length)*100)+"%";
+
+  const body = document.getElementById("scenario-body");
+  body.innerHTML = "";
+
+  // Visual block
+  if(s.visualHTML){ const d = document.createElement("div"); d.innerHTML = s.visualHTML; body.appendChild(d); }
+  else if(s.context){ const d = document.createElement("div"); d.innerHTML = s.context; body.appendChild(d); }
+
+  // Questions
+  const letters = ["A","B","C","D"];
+  s.questions.forEach((q, qi) => {
+    const qb = document.createElement("div");
+    qb.className = "q-block"; qb.id = `qblock-${qi}`;
+    const qnum = document.createElement("div"); qnum.className = "q-num";
+    qnum.textContent = `Question ${qi+1} of ${s.questions.length}`; qb.appendChild(qnum);
+    const qt = document.createElement("div"); qt.className = "q-text";
+    qt.textContent = q.q; qb.appendChild(qt);
+    q.choices.forEach((c, ci) => {
+      const ch = document.createElement("div"); ch.className = "choice"; ch.id = `ch-${qi}-${ci}`;
+      ch.innerHTML = `<div class="choice-letter">${letters[ci]}</div><div>${c}</div>`;
+      ch.addEventListener("click", () => handleAnswer(qi, ci, s, idx));
+      qb.appendChild(ch);
+    });
+    const fb = document.createElement("div"); fb.className = "feedback"; fb.id = `fb-${qi}`; qb.appendChild(fb);
+    body.appendChild(qb);
+  });
+
+  // Result
+  const res = document.createElement("div"); res.className = "scenario-result"; res.id = "sc-result";
+  res.innerHTML = `
+    <div class="sr-score" id="sr-score">\u2014</div>
+    <div class="sr-label">questions correct in this scenario</div>
+    <div class="sr-msg" id="sr-msg"></div>
+    <div class="sr-actions">
+      <button class="btn-retry" onclick="showScenario(${idx})">&#x21BA; Retry this scenario</button>
+      <button class="btn-next" id="btn-next" onclick="nextScenario()" disabled>Next \u2192</button>
+    </div>`;
+  body.appendChild(res);
+  showScreen("scenario-screen");
+}
+
+function handleAnswer(qi, ci, scenario, idx){
+  if(answers[qi] !== null) return;
+  answers[qi] = ci; scores[qi] = ci === scenario.questions[qi].correct;
+  const letters = ["A","B","C","D"];
+  scenario.questions[qi].choices.forEach((_,i) => {
+    const el = document.getElementById(`ch-${qi}-${i}`);
+    el.classList.add("disabled");
+    if(i === scenario.questions[qi].correct) el.classList.add("correct");
+    else if(i === ci) el.classList.add("incorrect");
+  });
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.className = `feedback show ${scores[qi]?"ok":"wrong"}`;
+  fb.innerHTML = `<strong>${scores[qi]?"\u2713 Correct.":"\u2717 Incorrect."}</strong> ${scenario.questions[qi].rationale}`;
+  if(answers.every(a => a !== null)) showResult(scenario, idx);
+}
+
+function showResult(scenario, idx){
+  const total = scores.filter(Boolean).length;
+  const n = scenario.questions.length;
+  const perfect = total === n;
+  const res = document.getElementById("sc-result"); res.classList.add("show");
+  document.getElementById("sr-score").textContent = `${total} / ${n}`;
+  document.getElementById("sr-msg").textContent = perfect
+    ? (idx < SCENARIOS.length-1 ? "All correct \u2014 you may proceed to the next scenario." : "All correct \u2014 training complete!")
+    : `${n-total} question${n-total>1?"s":""} need${n-total===1?"s":""} review. Retry to correct before continuing.`;
+  allResults[idx] = { id: scenario.id, title: scenario.title, score: total, total: n };
+  const nextBtn = document.getElementById("btn-next");
+  if(perfect){
+    nextBtn.disabled = false;
+    document.getElementById(`status-${idx}`).textContent = "\u2705";
+    nextBtn.textContent = idx < SCENARIOS.length-1
+      ? `Next: Scenario ${SCENARIOS[idx+1].id} \u2014 ${SCENARIOS[idx+1].title.split('\u2014')[1].trim()} (${SCENARIOS[idx+1].time}) \u2192`
+      : "View Results \u2192";
+  } else { nextBtn.disabled = true; nextBtn.textContent = "Answer all questions correctly to continue"; }
+  res.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function nextScenario(){
+  currentIdx++;
+  if(currentIdx >= SCENARIOS.length) showSummary();
+  else showScenario(currentIdx);
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────────────────────
+function showSummary(){
+  const totalC = allResults.reduce((a,r)=>a+(r?r.score:0),0);
+  const totalQ = allResults.reduce((a,r)=>a+(r?r.total:0),0);
+  const pct = Math.round((totalC/totalQ)*100);
+  document.getElementById("final-score").textContent = `${totalC} / ${totalQ}`;
+  document.getElementById("final-msg").textContent = pct===100
+    ? "All questions answered correctly. Ready to proceed to validation."
+    : pct>=80 ? "Strong performance. Review any areas marked below."
+    : "Review the scenarios marked below before your next session.";
+  const bd = document.getElementById("summary-breakdown"); bd.innerHTML = "";
+  allResults.forEach(r => {
+    if(!r) return;
+    const p = Math.round((r.score/r.total)*100);
+    const row = document.createElement("div"); row.className = "sb-row";
+    row.innerHTML = `<div class="sb-label">${r.title}</div><div class="sb-score ${p===100?"perfect":"needs-review"}">${r.score}/${r.total}</div><div class="sb-bar"><div class="sb-bar-fill ${p===100?"":"partial"}" style="width:${p}%"></div></div>`;
+    bd.appendChild(row);
+  });
+  const now = new Date();
+  document.getElementById("pf-name").textContent = techName;
+  document.getElementById("pf-date").textContent = now.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  document.getElementById("pf-score").textContent = `${totalC} / ${totalQ} (${pct}%)`;
+  document.getElementById("pf-pass").textContent = totalC===totalQ ? "Yes \u2014 all questions correct" : `No \u2014 ${totalQ-totalC} question(s) to review`;
+  showScreen("summary-screen");
+}
+
+function restartAll(){
+  allResults = []; answers = []; scores = []; currentIdx = 0;
+  for(let i=0;i<SCENARIOS.length;i++){ const el=document.getElementById(`status-${i}`); if(el) el.textContent="\u25A1"; }
+  document.getElementById("tech-name").value = "";
+  document.getElementById("start-btn").disabled = true;
+  document.getElementById("start-btn").textContent = "Enter your name to begin";
+  showScreen("home");
+}
+</script>
+</body>
+</html>
